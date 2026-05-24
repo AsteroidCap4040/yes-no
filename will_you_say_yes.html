@@ -1,0 +1,172 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #scene {
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .hearts {
+    font-size: 2rem;
+    letter-spacing: 8px;
+    margin-bottom: 2rem;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .question {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+  }
+  .subtext {
+    font-size: 15px;
+    color: var(--color-text-secondary);
+    margin-bottom: 3rem;
+  }
+  .btn-row {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .pill-btn {
+    padding: 14px 40px;
+    font-size: 18px;
+    font-weight: 500;
+    border-radius: 50px;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.1s, background 0.2s;
+  }
+  #yes-btn {
+    background: #d4537e;
+    color: white;
+  }
+  #yes-btn:hover { background: #bf3d68; transform: scale(1.05); }
+  #yes-btn:active { transform: scale(0.97); }
+  #no-btn {
+    background: #d4537e;
+    color: white;
+    position: fixed;
+    transition: none;
+    user-select: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+  #yes-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 520px;
+    text-align: center;
+    padding: 2rem;
+  }
+  .yes-hearts {
+    font-size: 4rem;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    margin-bottom: 1.5rem;
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .yes-title {
+    font-size: 32px;
+    font-weight: 500;
+    color: #d4537e;
+    margin-bottom: 0.75rem;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  .yes-sub {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+    animation: fadeUp 0.6s ease 0.4s both;
+  }
+  @keyframes fadeUp {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+</style>
+
+<div id="scene">
+  <div class="hearts">🌸 💍 🌸</div>
+  <p class="question">Shefali, Do you love me?</p>
+  <p class="subtext">Think carefully... 😌</p>
+  <div class="btn-row" id="btn-row">
+    <button class="pill-btn" id="yes-btn" onclick="sayYes()">Yes 💕</button>
+    <button class="pill-btn" id="no-btn">No</button>
+  </div>
+</div>
+
+<div id="yes-screen">
+  <div class="yes-hearts">💍✨🥹✨💍</div>
+  <p class="yes-title">She said YES!</p>
+  <p class="yes-sub">The best answer to the best question. 🌸</p>
+</div>
+
+<script>
+  const noBtn = document.getElementById('no-btn');
+  let initialized = false;
+  let avoiding = false;
+
+  function initNoBtn() {
+    if (initialized) return;
+    const r = noBtn.getBoundingClientRect();
+    noBtn.style.left = r.left + 'px';
+    noBtn.style.top = r.top + 'px';
+    noBtn.style.width = r.width + 'px';
+    noBtn.style.height = r.height + 'px';
+    noBtn.style.position = 'fixed';
+    initialized = true;
+  }
+
+  function moveNoBtn() {
+    const bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
+    const sw = window.innerWidth, sh = window.innerHeight;
+    const x = Math.random() * (sw - bw - 32) + 16;
+    const y = Math.random() * (sh - bh - 32) + 16;
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+  }
+
+  document.addEventListener('mousemove', function(e) {
+    initNoBtn();
+    if (avoiding) return;
+    const r = noBtn.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+    if (dist < 120) {
+      avoiding = true;
+      moveNoBtn();
+      setTimeout(() => { avoiding = false; }, 100);
+    }
+  });
+
+  noBtn.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    initNoBtn();
+    moveNoBtn();
+  });
+
+  noBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    moveNoBtn();
+  });
+
+  function sayYes() {
+    document.getElementById('scene').style.display = 'none';
+    document.getElementById('yes-screen').style.display = 'flex';
+    noBtn.style.display = 'none';
+  }
+</script>
